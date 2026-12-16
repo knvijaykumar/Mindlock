@@ -38,6 +38,7 @@ import { handleGetLevelsStatus } from './routes/levels.js';
 
 const DEFAULT_PORT = 8787;
 const DEFAULT_MAX_BODY_BYTES = 64 * 1024;
+const HEALTH_CHECK_TIMEOUT_MS = 5000;
 const DEFAULT_ALLOWED_ORIGINS = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
@@ -127,11 +128,21 @@ async function handleHealthCheck(req, res) {
     return;
   }
 
+  let timeoutId;
   try {
     const supabase = getSupabaseAdminClient();
-    const { error } = await supabase
+    const queryPromise = supabase
       .from('teams')
-      .select('*', { count: 'exact', head: true });
+      .select('*', { count: 'exact', head: true })
+      .abortSignal(AbortSignal.timeout(HEALTH_CHECK_TIMEOUT_MS));
+
+    const timeoutPromise = new Promise((_, reject) => {
+      timeoutId = setTimeout(() => {
+        reject(new Error(`Supabase health check timed out after ${HEALTH_CHECK_TIMEOUT_MS}ms`));
+      }, HEALTH_CHECK_TIMEOUT_MS);
+    });
+
+    const { error } = await Promise.race([queryPromise, timeoutPromise]);
 
     if (error) {
       console.error('Health check Supabase query error:', {
@@ -158,6 +169,8 @@ async function handleHealthCheck(req, res) {
       service: 'MINDLOCK API',
       database: 'unavailable',
     });
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -360,8 +373,8 @@ const isDirectExecution =
 if (isDirectExecution) {
   const port = Number(process.env.PORT) || DEFAULT_PORT;
   const server = createServer();
-  server.listen(port, () => {
-    console.log(`MINDLOCK Supabase API listening on port ${port}`);
+  server.listen(port, '0.0.0.0', () => {
+    console.log(`MINDLOCK Supabase API listening on 0.0.0.0:${port}`);
   });
 }
 
