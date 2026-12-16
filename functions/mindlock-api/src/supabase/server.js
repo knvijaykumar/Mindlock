@@ -201,6 +201,7 @@ export function createServer() {
   const allowedOrigins = getAllowedOrigins();
 
   return http.createServer(async (req, res) => {
+    console.log(`[req] ${req.method || 'UNKNOWN'} ${req.url || '/'}`);
     try {
       applyCorsHeaders(req, res, allowedOrigins);
 
