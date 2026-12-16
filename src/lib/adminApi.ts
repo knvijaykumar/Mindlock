@@ -355,5 +355,11 @@ export const adminApi = {
       totalPages: number;
     }>(jwt, `/admin/logs${qs ? `?${qs}` : ''}`);
   },
+
+  authorizeGmail: (jwt: string) =>
+    adminFetch<{ authorizationUrl: string; redirectUri: string; scope: string }>(
+      jwt,
+      '/admin/gmail/authorize'
+    ),
 };
 

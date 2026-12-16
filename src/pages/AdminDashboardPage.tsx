@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LockKeyhole,
   LogOut,
+  Mail,
   Menu,
   RefreshCw,
   ScrollText,
@@ -55,6 +56,7 @@ export function AdminDashboardPage() {
   const [halls, setHalls] = useState<AdminHall[]>([]);
   const [levels, setLevels] = useState<AdminLevel[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isConnectingGmail, setIsConnectingGmail] = useState(false);
   const [toast, setToast] = useState<{ kind: 'success' | 'error'; msg: string } | null>(null);
 
   const notify = useCallback((kind: 'success' | 'error', msg: string) => {
@@ -88,6 +90,25 @@ export function AdminDashboardPage() {
 
   if (!organiser || !accessToken) {
     return null;
+  }
+
+  async function handleConnectGmail() {
+    if (!accessToken) return;
+    setIsConnectingGmail(true);
+    try {
+      const res = await adminApi.authorizeGmail(accessToken);
+      const popup = window.open(res.authorizationUrl, '_blank', 'noopener,noreferrer');
+      if (!popup) {
+        window.location.assign(res.authorizationUrl);
+      }
+    } catch (err) {
+      notify(
+        'error',
+        err instanceof Error ? err.message : 'Unable to start Gmail authorization.'
+      );
+    } finally {
+      setIsConnectingGmail(false);
+    }
   }
 
   const activeNav = NAV_ITEMS.find((n) => n.id === section) || NAV_ITEMS[0];
@@ -197,15 +218,26 @@ export function AdminDashboardPage() {
             </h1>
           </div>
 
-          <Button
-            variant="secondary"
-            onClick={() => void refreshCore()}
-            disabled={isLoading}
-            className="text-xs px-3 py-2"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => void handleConnectGmail()}
+              isLoading={isConnectingGmail}
+              className="text-xs px-3 py-2"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              Connect Gmail
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => void refreshCore()}
+              disabled={isLoading}
+              className="text-xs px-3 py-2"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+          </div>
         </header>
 
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 ml-page-enter">
