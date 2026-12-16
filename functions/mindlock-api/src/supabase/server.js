@@ -122,7 +122,19 @@ export function readJsonBody(req, maxBodyBytes = getMaxBodyBytes()) {
   });
 }
 
-async function handleHealthCheck(req, res) {
+function handleHealthCheck(req, res) {
+  if (req.method !== 'GET') {
+    sendJson(res, 405, { error: 'Method not allowed' });
+    return;
+  }
+
+  sendJson(res, 200, {
+    status: 'ok',
+    service: 'MINDLOCK API',
+  });
+}
+
+async function handleReadinessCheck(req, res) {
   if (req.method !== 'GET') {
     sendJson(res, 405, { error: 'Method not allowed' });
     return;
@@ -192,7 +204,12 @@ export function createServer() {
       const pathname = url.pathname;
 
       if (pathname === '/health') {
-        await handleHealthCheck(req, res);
+        handleHealthCheck(req, res);
+        return;
+      }
+
+      if (pathname === '/ready') {
+        await handleReadinessCheck(req, res);
         return;
       }
 
