@@ -1,3 +1,4 @@
+
 # Logs
 logs
 *.log
@@ -7,31 +8,37 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Dependencies and build outputs
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+
+# Local files
 *.local
+access-codes.local.json
 
-# Environment variables
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+.env.*
+!.env.example
+access-codes.local.json
 
-# Editor directories and files
+# Generated backend archive
+functions/mindlock-api/mindlock-api.tar.gz
+
+# Generated backend archive
+functions/mindlock-api/mindlock-api.tar.gz
+
+# Editor files
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-
-access-codes.local.json
-
-# All environment files
-.env.*
-!.env.example
-
-
-# Generated backend archive
-functions/mindlock-api/mindlock-api.tar.gz

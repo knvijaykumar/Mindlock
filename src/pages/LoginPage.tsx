@@ -135,7 +135,7 @@ export function LoginPage() {
           </form>
 
           <p className="mt-6 text-center text-xs text-zinc-500 leading-relaxed">
-            Your session is held in memory only. Refreshing or closing this tab will end your active session.
+            One active device per team. Switching tabs during the challenge will lock your session until an organiser unlocks your team.
           </p>
         </Card>
       </div>

@@ -5,7 +5,7 @@ import {
   verifyAccessCode,
 } from '../crypto.js';
 
-const SESSION_TTL_MS = 2 * 60 * 1000;
+const SESSION_TTL_MS = 4 * 60 * 60 * 1000; // 4 hours; network outages never auto-lock.
 const MAX_TEAM_CODE_LENGTH = 64;
 const MAX_ACCESS_CODE_LENGTH = 128;
 

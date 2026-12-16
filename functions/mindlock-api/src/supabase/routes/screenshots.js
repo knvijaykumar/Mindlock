@@ -144,11 +144,6 @@ export async function handleUploadScreenshot(req, res, { readJsonBody, sendJson 
     return;
   }
 
-  if (new Date(session.expires_at) <= new Date()) {
-    sendJson(res, 401, { error: 'Session expired' });
-    return;
-  }
-
   const { data: team, error: teamErr } = await supabase
     .from('teams')
     .select('id, status')

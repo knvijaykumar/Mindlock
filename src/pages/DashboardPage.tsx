@@ -31,6 +31,8 @@ export function DashboardPage() {
   const { session, logout } = useSession();
   const navigate = useNavigate();
   const lockingOutRef = useRef(false);
+  const isUnloadingRef = useRef(false);
+  const tabSwitchTimerRef = useRef<number | null>(null);
 
   const [data, setData] = useState<LevelsStatusResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -102,35 +104,73 @@ export function DashboardPage() {
     return () => window.clearInterval(id);
   }, [session, forceLogoutWithNotice]);
 
-  // Best-effort tab-switch & pagehide/refresh lockout handling
+  // Refresh-safe tab-switch lockout & network reconnection recovery
   useEffect(() => {
     if (!session) return;
     const token = session.sessionToken;
 
-    const handleVisibilityChange = () => {
-      if (document.hidden && !lockingOutRef.current) {
-        lockingOutRef.current = true;
-        sendLockoutBeacon(token, 'tab_switch');
-        forceLogoutWithNotice(
-          'Session locked because the tab was switched or hidden. Contact an organiser to unlock your team.'
-        );
+    const clearPendingTabTimer = () => {
+      if (tabSwitchTimerRef.current !== null) {
+        window.clearTimeout(tabSwitchTimerRef.current);
+        tabSwitchTimerRef.current = null;
       }
+    };
+
+    const handleBeforeUnload = () => {
+      isUnloadingRef.current = true;
+      clearPendingTabTimer();
     };
 
     const handlePageHide = () => {
-      if (!lockingOutRef.current) {
-        lockingOutRef.current = true;
-        sendLockoutBeacon(token, 'pagehide');
+      isUnloadingRef.current = true;
+      clearPendingTabTimer();
+    };
+
+    const handlePageShow = () => {
+      isUnloadingRef.current = false;
+      clearPendingTabTimer();
+      void loadStatus();
+    };
+
+    const handleOnline = () => {
+      void loadStatus();
+    };
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        isUnloadingRef.current = false;
+        clearPendingTabTimer();
+        return;
       }
+
+      clearPendingTabTimer();
+      tabSwitchTimerRef.current = window.setTimeout(() => {
+        tabSwitchTimerRef.current = null;
+        if (document.hidden && !isUnloadingRef.current && !lockingOutRef.current) {
+          lockingOutRef.current = true;
+          sendLockoutBeacon(token, 'tab_switch');
+          forceLogoutWithNotice(
+            'Session locked because the tab was switched or hidden. Contact an organiser to unlock your team.'
+          );
+        }
+      }, 150);
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('beforeunload', handleBeforeUnload);
     window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('online', handleOnline);
+
     return () => {
+      clearPendingTabTimer();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
       window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('online', handleOnline);
     };
-  }, [session, forceLogoutWithNotice]);
+  }, [session, forceLogoutWithNotice, loadStatus]);
 
   async function handleLogout() {
     if (!session || lockingOutRef.current) return;
@@ -259,8 +299,8 @@ export function DashboardPage() {
                 Welcome, {data?.team.teamName || session.teamName}
               </h2>
               <p className="mt-2 text-sm text-zinc-400 max-w-xl leading-relaxed">
-                Stay on this tab while competing. Switching tabs, refreshing, or closing this
-                window will lock your active session until an organiser unlocks your team.
+                Stay on this tab while competing. Switching to another tab will lock your active
+                session until an organiser unlocks your team.
               </p>
             </div>
 

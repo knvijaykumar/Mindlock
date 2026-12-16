@@ -46,11 +46,6 @@ export async function handleGetLevelsStatus(req, res, { sendJson }) {
   }
 
   const now = new Date();
-  if (new Date(session.expires_at) <= now) {
-    sendJson(res, 401, { error: 'Session expired' });
-    return;
-  }
-
   const { data: team, error: teamErr } = await supabase
     .from('teams')
     .select('id, team_code, team_name, status')
