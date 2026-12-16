@@ -123,15 +123,26 @@ export function readJsonBody(req, maxBodyBytes = getMaxBodyBytes()) {
 }
 
 function handleHealthCheck(req, res) {
-  if (req.method !== 'GET') {
+  const method = (req.method || 'GET').toUpperCase();
+  console.log(`[health] ${method} ${req.url || '/'}`);
+
+  if (method !== 'GET' && method !== 'HEAD') {
     sendJson(res, 405, { error: 'Method not allowed' });
     return;
   }
 
-  sendJson(res, 200, {
+  const body = JSON.stringify({
     status: 'ok',
     service: 'MINDLOCK API',
   });
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Content-Length', Buffer.byteLength(body));
+  if (method === 'HEAD') {
+    res.end();
+    return;
+  }
+  res.end(body);
 }
 
 async function handleReadinessCheck(req, res) {
@@ -200,8 +211,10 @@ export function createServer() {
         return;
       }
 
-      const url = new URL(req.url || '/', 'http://localhost');
-      const pathname = url.pathname;
+      const rawUrl = req.url || '/';
+      const normalizedInput = rawUrl.startsWith('//') ? `/${rawUrl.replace(/^\/+/, '')}` : rawUrl;
+      const url = new URL(normalizedInput, 'http://localhost');
+      const pathname = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
 
       if (pathname === '/health') {
         handleHealthCheck(req, res);
