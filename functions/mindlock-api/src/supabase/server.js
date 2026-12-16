@@ -22,6 +22,10 @@ import {
   handleUpdateQualification,
 } from './routes/operations.js';
 import {
+  handleGmailAuthorize,
+  handleGoogleCallback,
+} from './routes/gmailOauth.js';
+import {
   handleAdminMe,
   handleAssignCredentials,
   handleConfigureLevel,
@@ -383,6 +387,16 @@ export function createServer() {
 
       if (pathname === '/admin/winners/declare') {
         await handleDeclareWinners(req, res, { readJsonBody, sendJson });
+        return;
+      }
+
+      if (pathname === '/admin/gmail/authorize') {
+        await handleGmailAuthorize(req, res, { sendJson });
+        return;
+      }
+
+      if (pathname === '/auth/google/callback') {
+        await handleGoogleCallback(req, res, url);
         return;
       }
 

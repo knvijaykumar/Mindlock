@@ -82,3 +82,64 @@ export function generateAccessCode(length = 10) {
   return code;
 }
 
+export function parseEncryptionKey(rawKey) {
+  if (typeof rawKey !== 'string' || !rawKey.trim()) {
+    throw new Error('Missing GMAIL_TOKEN_ENCRYPTION_KEY');
+  }
+
+  const trimmed = rawKey.trim();
+  let keyBuffer;
+  if (/^[0-9a-f]{64}$/i.test(trimmed)) {
+    keyBuffer = Buffer.from(trimmed, 'hex');
+  } else {
+    keyBuffer = Buffer.from(trimmed, 'base64');
+  }
+
+  if (keyBuffer.length !== 32) {
+    throw new Error('GMAIL_TOKEN_ENCRYPTION_KEY must decode to exactly 32 bytes (64 hex chars or 32-byte base64)');
+  }
+
+  return keyBuffer;
+}
+
+export function encryptSecret(plaintext, rawKey) {
+  if (typeof plaintext !== 'string' || plaintext.length === 0) {
+    throw new TypeError('plaintext must be a non-empty string');
+  }
+  const key = parseEncryptionKey(rawKey);
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+  const authTag = cipher.getAuthTag();
+  return `aes256gcm$${iv.toString('hex')}$${authTag.toString('hex')}$${encrypted.toString('hex')}`;
+}
+
+export function decryptSecret(payload, rawKey) {
+  if (typeof payload !== 'string') {
+    throw new Error('Invalid encrypted payload');
+  }
+  const parts = payload.split('$');
+  if (parts.length !== 4 || parts[0] !== 'aes256gcm') {
+    throw new Error('Unsupported encrypted payload format');
+  }
+
+  const [, ivHex, tagHex, dataHex] = parts;
+  if (!ivHex || !tagHex || !dataHex) {
+    throw new Error('Malformed encrypted payload');
+  }
+
+  const key = parseEncryptionKey(rawKey);
+  const iv = Buffer.from(ivHex, 'hex');
+  const authTag = Buffer.from(tagHex, 'hex');
+  const encrypted = Buffer.from(dataHex, 'hex');
+
+  if (iv.length !== 12 || authTag.length !== 16) {
+    throw new Error('Invalid AES-256-GCM parameters');
+  }
+
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+  decipher.setAuthTag(authTag);
+  const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]);
+  return decrypted.toString('utf8');
+}
+
