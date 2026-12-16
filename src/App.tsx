@@ -24,6 +24,7 @@ export function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
             </Route>
             <Route path="/admin/login" element={<AdminLoginPage />} />
+            <Route path="/organizer/login" element={<Navigate to="/admin/login" replace />} />
             <Route element={<AdminProtectedRoute />}>
               <Route path="/admin" element={<AdminDashboardPage />} />
             </Route>
