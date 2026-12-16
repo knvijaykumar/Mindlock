@@ -1,0 +1,15 @@
+{
+  "name": "mindlock-api",
+  "version": "1.0.0",
+  "description": "MINDLOCK Appwrite Function backend",
+  "main": "src/main.js",
+  "type": "module",
+  "scripts": {
+    "start:supabase": "node --env-file=.env src/supabase/server.js",
+    "start:prod": "node src/supabase/server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "node-appwrite": "^33.0.0"
+  }
+}

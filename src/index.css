@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --color-void: #05060b;
+  --color-surface: #0b0e17;
+  --color-surface-elevated: #111626;
+  --color-violet-glow: #8b5cf6;
+  --color-cyan-glow: #06b6d4;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-void);
+    color: #f4f4f5;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: rgba(139, 92, 246, 0.35);
+    color: #ffffff;
+  }
+}
+
+/* Lightweight MINDLOCK design-system utilities */
+@keyframes ml-fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ml-pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 24px -10px rgba(6, 182, 212, 0.35),
+      0 0 40px -18px rgba(139, 92, 246, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 32px -8px rgba(6, 182, 212, 0.5),
+      0 0 52px -14px rgba(139, 92, 246, 0.5);
+  }
+}
+
+@keyframes ml-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.ml-page-enter {
+  animation: ml-fade-in-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ml-glow-active {
+  animation: ml-pulse-glow 3.5s ease-in-out infinite;
+}
+
+.ml-glass {
+  background: linear-gradient(
+    160deg,
+    rgba(17, 22, 38, 0.78) 0%,
+    rgba(11, 14, 23, 0.88) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.ml-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: ml-shimmer 1.6s ease-in-out infinite;
+}
+
+.ml-ambient-bg {
+  background-image: radial-gradient(
+      ellipse 55% 45% at 15% -5%,
+      rgba(139, 92, 246, 0.18),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 45% 40% at 85% 0%,
+      rgba(6, 182, 212, 0.13),
+      transparent 70%
+    );
+}
