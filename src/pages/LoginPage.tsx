@@ -73,7 +73,7 @@ export function LoginPage() {
         </div>
 
         <Card glow="violet" className="p-6 sm:p-8">
-          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-5" noValidate>
             {errorMessage && (
               <div
                 role="alert"
@@ -85,13 +85,17 @@ export function LoginPage() {
             )}
 
             <Input
-              id="teamCode"
-              name="teamCode"
+              id="mindlockTeamCode"
+              name="mindlockTeamCode"
               type="text"
               label="Team ID"
-              autoComplete="username"
+              autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
+              data-lpignore="true"
+              data-1p-ignore="true"
+              readOnly
+              onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
               placeholder="e.g. MIND-001"
               value={teamCode}
               onChange={(e) => setTeamCode(e.target.value)}
@@ -101,12 +105,16 @@ export function LoginPage() {
             />
 
             <Input
-              id="accessCode"
-              name="accessCode"
+              id="mindlockAccessCode"
+              name="mindlockAccessCode"
               type={showAccessCode ? 'text' : 'password'}
               label="Access Code"
-              autoComplete="current-password"
+              autoComplete="one-time-code"
               spellCheck={false}
+              data-lpignore="true"
+              data-1p-ignore="true"
+              readOnly
+              onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
               placeholder="Enter your team access code"
               value={accessCode}
               onChange={(e) => setAccessCode(e.target.value)}
